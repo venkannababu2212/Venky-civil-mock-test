@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Civil & GS Exam Mock Test (APPSC AEE / SSC JE / RRB JE)</title>
+  <style>
+    :root { --primary: #1d4ed8; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --border: #cbd5e1; --green: #15803d; --red: #b91c1c; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .container { max-width: 740px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+    h1 { font-size: 1.25rem; margin: 0; color: var(--primary); }
+    nav button { background: #e2e8f0; border: none; padding: 8px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    nav button.active { background: var(--primary); color: #fff; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; margin-top: 12px; color: #334155; }
+    input, select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.98rem; background: #fff; }
+    .btn { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; margin-top: 16px; cursor: pointer; }
+    .btn:disabled { opacity: 0.6; }
+    .btn-secondary { background: #475569; }
+    .btn-danger { background: var(--red); }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 0.82rem; margin-top: 6px; }
+    .hidden { display: none; }
+    .option { display: block; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px; cursor: pointer; background: #fff; text-align: left; width: 100%; font-size: 0.95rem; }
+    .option.selected { border-color: var(--primary); background: #eff6ff; font-weight: 600; }
+    .option.correct { border-color: var(--green); background: #dcfce7; font-weight: 600; }
+    .option.wrong { border-color: var(--red); background: #fee2e2; }
+    .timer { font-weight: 700; color: var(--red); font-size: 1.1rem; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; background: #dbeafe; color: #1e40af; }
+    .badge-sec { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; margin-bottom: 6px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
+    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+    .stat-val { font-size: 1.2rem; font-weight: 800; }
+    .stat-lbl { font-size: 0.78rem; color: #64748b; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Civil & GS Mock Portal</h1>
+    <nav>
+      <button id="tab-new" class="active" onclick="showTab('new')">New Test</button>
+      <button id="tab-history" onclick="showTab('history')">History</button>
+      <button id="tab-settings" onclick="showTab('settings')">API Key</button>
+    </nav>
+  </header>
+
+  <div id="view-settings" class="card hidden">
+    <h2 style="margin-top:0">Google Gemini API Key</h2>
+    <p style="font-size:0.9rem; color:#475569;">Saved privately inside your phone's browser storage.</p>
+    <label>Paste API Key</label>
+    <input type="password" id="api-key-input" placeholder="AIzaSy..." />
+    <button class="btn" onclick="saveApiKey()">Save Key</button>
+  </div>
+
+  <div id="view-new" class="card">
+    <h2 style="margin-top:0; font-size:1.15rem;">Configure Civil / GS Mock Test</h2>
+
+    <label>Target Exam Pattern</label>
+    <select id="exam-pattern" onchange="updateNegMarking()">
+      <option value="APPSC AEE">APPSC AEE (Andhra Pradesh AE/AEE)</option>
+      <option value="SSC JE">SSC JE (Junior Engineer - Civil)</option>
+      <option value="RRB JE">RRB JE (Railway Junior Engineer - Civil)</option>
+      <option value="GATE Civil">GATE (Civil Engineering)</option>
+    </select>
+
+    <label>Paper / Section Type</label>
+    <select id="section-type">
+      <option value="Combined (Civil Engineering + General Studies)">Combined Mock (Civil Engg + GS)</option>
+      <option value="Civil Engineering Technical Only">Civil Engineering (Technical Only)</option>
+      <option value="General Studies, GK & Reasoning Only">General Studies, GK & Reasoning Only</option>
+    </select>
+
+    <label>Specific Subject / Topic (Optional)</label>
+    <input type="text" id="topic" placeholder="Leave blank for Full Syllabus, or type e.g. RCC, Surveying, AP Geography" />
+
+    <label>Number of Questions</label>
+    <select id="q-count">
+      <option value="10" selected>10 Questions (Quick Practice)</option>
+      <option value="20">20 Questions (Mini Mock)</option>
+      <option value="30">30 Questions (Sectional Test)</option>
+      <option value="50">50 Questions (Grand Test)</option>
+    </select>
+
+    <label>Negative Marking per Wrong Answer</label>
+    <select id="neg-mark">
+      <option value="0.33" selected>-0.33 Marks (1/3rd - APPSC AEE / RRB JE)</option>
+      <option value="0.25">-0.25 Marks (1/4th - SSC JE)</option>
+      <option value="0">0 (No Negative Marking)</option>
+    </select>
+
+    <label>Time Limit (Minutes)</label>
+    <input type="number" id="duration" value="15" min="1" max="180" />
+
+    <button id="generate-btn" class="btn" onclick="generateTest()">Generate & Start Mock Test</button>
+    <p id="status-msg" style="color:#1d4ed8; font-weight:600; text-align:center; font-size:0.92rem;"></p>
+  </div>
+
+  <div id="view-exam" class="hidden">
+    <div class="card flex-between">
+      <div>
+        <div id="exam-title" style="font-weight:700; font-size:0.98rem;"></div>
+        <div id="exam-sub" style="font-size:0.8rem; color:#64748b;"></div>
+      </div>
+      <span class="timer" id="timer-display">00:00</span>
+    </div>
+    <div id="questions-container"></div>
+    <button class="btn" onclick="submitTest()">Submit Mock Test</button>
+  </div>
+
+  <div id="view-result" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0; font-size:1.15rem;">Scorecard & Analysis</h2>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="flex-between">
+        <button class="btn btn-secondary btn-sm" onclick="retakeCurrent()">Retake Test</button>
+        <button class="btn btn-sm" onclick="showTab('new')">New Mock Test</button>
+      </div>
+    </div>
+    <div id="review-container"></div>
+  </div>
+
+  <div id="view-history" class="hidden">
+    <div class="flex-between" style="margin-bottom:12px;">
+      <h2 style="margin:0; font-size:1.15rem;">Past Mock Test History</h2>
+      <button class="btn btn-danger btn-sm" onclick="clearHistory()">Clear All</button>
+    </div>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<script>
+  let currentTest = null;
+  let userAnswers = {};
+  let timerInterval = null;
+  let secondsLeft = 0;
+
+  window.onload = () => {
+    const savedKey = localStorage.getItem('gemini_api_key');
+    if (savedKey) document.getElementById('api-key-input').value = savedKey;
+    else showTab('settings');
+  };
+
+  function updateNegMarking() {
+    const exam = document.getElementById('exam-pattern').value;
+    const negSelect = document.getElementById('neg-mark');
+    if (exam === 'SSC JE') negSelect.value = '0.25';
+    else negSelect.value = '0.33';
+  }
+
+  function showTab(tab) {
+    ['new', 'history', 'settings', 'exam', 'result'].forEach(id => {
+      document.getElementById('view-' + id).classList.add('hidden');
+    });
+    ['new', 'history', 'settings'].forEach(id => {
+      document.getElementById('tab-' + id).classList.remove('active');
+    });
+    document.getElementById('view-' + tab).classList.remove('hidden');
+    if (document.getElementById('tab-' + tab)) document.getElementById('tab-' + tab).classList.add('active');
+    if (tab === 'history') renderHistory();
+  }
+
+  function saveApiKey() {
+    const key = document.getElementById('api-key-input').value.trim();
+    if (!key) return alert('Please paste your API key first.');
+    localStorage.setItem('gemini_api_key', key);
+    alert('API Key saved!');
+    showTab('new');
+  }
+
+  async function generateTest() {
+    const apiKey = localStorage.getItem('gemini_api_key');
+    if (!apiKey) { alert('Please save your Google Gemini API key first.'); return showTab('settings'); }
+
+    const exam = document.getElementById('exam-pattern').value;
+    const section = document.getElementById('section-type').value;
+    const topicInput = document.getElementById('topic').value.trim();
+    const count = document.getElementById('q-count').value;
+    const negMark = parseFloat(document.getElementById('neg-mark').value);
+    const duration = parseInt(document.getElementById('duration').value) || 15;
+
+    const btn = document.getElementById('generate-btn');
+    const status = document.getElementById('status-msg');
+    btn.disabled = true;
+    status.textContent = `Generating ${count} ${exam} questions... Please wait 8–15 seconds.`;
+
+    const syllabusHint = topicInput
+      ? `Focus specifically on the topic: "${topicInput}".`
+      : `Cover a realistic mix of standard ${exam} syllabus topics (for Civil Engineering: Strength of Materials, Structural Analysis, RCC, Steel, Soil Mechanics, Fluid Mechanics, Hydrology, Irrigation, Transportation, Environmental Engg, Surveying, Building Materials; for General Studies: Indian Polity, History, Geography including Andhra Pradesh if APPSC, General Science, Current Affairs, and Reasoning).`;
+
+    const prompt = `You are an expert Indian competitive exam question setter for ${exam}.
+Create ${count} high-quality exam-standard multiple-choice questions for "${section}".
+${syllabusHint}
+Ensure questions match the exact difficulty, IS-code references, numerical/conceptual balance, and style of previous year ${exam} papers.
+Return ONLY valid JSON (no markdown, no backticks) as an array of objects with exact keys:
+"section" (string, e.g. "Civil Engineering - RCC" or "General Studies - Polity"),
+"question" (string),
+"options" (array of 4 strings),
+"answerIndex" (number 0-3),
+"explanation" (string with formula, IS code clause, or key fact).`;
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+
+      let rawText = data.candidates[0].content.parts[0].text.trim();
+      rawText = rawText.replace(/^```json/i, '').replace(/^```/, '').replace(/```$/, '').trim();
+      const questions = JSON.parse(rawText);
+
+      currentTest = {
+        id: Date.now(),
+        exam,
+        section,
+        topic: topicInput || 'Full Syllabus',
+        negMark,
+        duration,
+        questions
+      };
+      startExam();
+    } catch (err) {
+      alert('Error generating test: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      status.textContent = '';
+    }
+  }
+
+  function startExam() {
+    userAnswers = {};
+    secondsLeft = currentTest.duration * 60;
+    document.getElementById('exam-title').textContent = `${currentTest.exam} — ${currentTest.topic}`;
+    document.getElementById('exam-sub').textContent = `${currentTest.section} | Negative: -${currentTest.negMark}`;
+
+    const container = document.getElementById('questions-container');
+    container.innerHTML = '';
+
+    currentTest.questions.forEach((q, qIdx) => {
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = `
+        <span class="badge badge-sec">${q.section || 'General'}</span>
+        <div style="font-weight:700; margin-bottom:8px;">Q${qIdx + 1}. ${q.question}</div>` +
+        q.options.map((opt, oIdx) =>
+          `<button class="option" id="q${qIdx}_o${oIdx}" onclick="selectOption(${qIdx}, ${oIdx})">${String.fromCharCode(65 + oIdx)}. ${opt}</button>`
+        ).join('') +
+        `<div style="text-align:right; margin-top:6px;">
+          <button class="btn btn-secondary btn-sm" style="background:#94a3b8;" onclick="clearOption(${qIdx})">Clear Response</button>
+        </div>`;
+      container.appendChild(div);
+    });
+
+    showTab('exam');
+    clearInterval(timerInterval);
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      secondsLeft--;
+      updateTimerDisplay();
+      if (secondsLeft <= 0) { clearInterval(timerInterval); submitTest(); }
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+    const s = String(secondsLeft % 60).padStart(2, '0');
+    document.getElementById('timer-display').textContent = `${m}:${s}`;
+  }
+
+  function selectOption(qIdx, oIdx) {
+    userAnswers[qIdx] = oIdx;
+    for (let i = 0; i < 4; i++) {
+      document.getElementById(`q${qIdx}_o${i}`).classList.remove('selected');
+    }
+    document.getElementById(`q${qIdx}_o${oIdx}`).classList.add('selected');
+  }
+
+  function clearOption(qIdx) {
+    delete userAnswers[qIdx];
+    for (let i = 0; i < 4; i++) {
+      document.getElementById(`q${qIdx}_o${i}`).classList.remove('selected');
+    }
+  }
+
+  function submitTest() {
+    clearInterval(timerInterval);
+    let correct = 0, wrong = 0, unattempted = 0;
+    currentTest.questions.forEach((q, idx) => {
+      if (userAnswers[idx] === undefined) unattempted++;
+      else if (userAnswers[idx] === q.answerIndex) correct++;
+      else wrong++;
+    });
+
+    const netScore = +(correct - (wrong * currentTest.negMark)).toFixed(2);
+    const total = currentTest.questions.length;
+
+    const record = {
+      id: Date.now(),
+      date: new Date().toLocaleString(),
+      exam: currentTest.exam,
+      section: currentTest.section,
+      topic: currentTest.topic,
+      correct,
+      wrong,
+      unattempted,
+      netScore,
+      total,
+      testSnapshot: currentTest,
+      userAnswers: { ...userAnswers }
+    };
+
+    const history = JSON.parse(localStorage.getItem('mock_history') || '[]');
+    history.unshift(record);
+    localStorage.setItem('mock_history', JSON.stringify(history));
+
+    showResultView(record);
+  }
+
+  function showResultView(record) {
+    currentTest = record.testSnapshot;
+    userAnswers = record.userAnswers;
+
+    document.getElementById('stats-grid').innerHTML = `
+      <div class="stat-box"><div class="stat-val" style="color:#1d4ed8;">${record.netScore} / ${record.total}</div><div class="stat-lbl">Net Score</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#15803d;">${record.correct}</div><div class="stat-lbl">Correct (+1)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#b91c1c;">${record.wrong}</div><div class="stat-lbl">Wrong (-${currentTest.negMark})</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#475569;">${record.unattempted}</div><div class="stat-lbl">Skipped (0)</div></div>
+    `;
+
+    const review = document.getElementById('review-container');
+    review.innerHTML = '';
+    currentTest.questions.forEach((q, qIdx) => {
+      const chosen = userAnswers[qIdx];
+      const statusText = chosen === undefined ? 'Skipped' : (chosen === q.answerIndex ? 'Correct' : 'Wrong');
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = `
+        <div class="flex-between">
+          <span class="badge badge-sec">${q.section || 'General'} • ${statusText}</span>
+          <button class="btn btn-secondary btn-sm" onclick="editQuestion(${qIdx})">Edit</button>
+        </div>
+        <div style="font-weight:700; margin-top:6px;">Q${qIdx + 1}. ${q.question}</div>
+        ${q.options.map((opt, oIdx) => {
+          let cls = 'option';
+          if (oIdx === q.answerIndex) cls += ' correct';
+          else if (oIdx === chosen) cls += ' wrong';
+          return `<div class="${cls}">${String.fromCharCode(65 + oIdx)}. ${opt}</div>`;
+        }).join('')}
+        <p style="font-size:0.9rem; margin-top:10px; color:#334155; background:#f8fafc; padding:10px; border-radius:6px;">
+          <strong>Explanation:</strong> ${q.explanation}
+        </p>
+      `;
+      review.appendChild(div);
+    });
+    showTab('result');
+  }
+
+  function editQuestion(qIdx) {
+    const q = currentTest.questions[qIdx];
+    const newQ = prompt('Edit Question:', q.question);
+    if (newQ !== null && newQ.trim() !== '') q.question = newQ.trim();
+    const newExp = prompt('Edit Explanation:', q.explanation);
+    if (newExp !== null) q.explanation = newExp.trim();
+    const history = JSON.parse(localStorage.getItem('mock_history') || '[]');
+    if (history.length > 0) {
+      history[0].testSnapshot = currentTest;
+      localStorage.setItem('mock_history', JSON.stringify(history));
+      showResultView(history[0]);
+    }
+  }
+
+  function retakeCurrent() {
+    if (currentTest) startExam();
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('history-list');
+    const history = JSON.parse(localStorage.getItem('mock_history') || '[]');
+    if (history.length === 0) {
+      list.innerHTML = '<div class="card">No past tests yet. Start your first Civil / GS mock test!</div>';
+      return;
+    }
+    list.innerHTML = history.map((item, idx) => `
+      <div class="card">
+        <div class="flex-between">
+          <strong>${item.exam} — ${item.topic}</strong>
+          <span class="badge">Net: ${item.netScore}/${item.total}</span>
+        </div>
+        <div style="font-size:0.83rem; color:#475569; margin-top:4px;">${item.section}</div>
+        <div style="font-size:0.8rem; color:#64748b; margin-top:2px;">${item.date} • ✔ ${item.correct} | ✘ ${item.wrong} | ➖ ${item.unattempted}</div>
+        <button class="btn btn-sm" onclick="loadHistoryItem(${idx})">Review Solutions / Retake</button>
+      </div>
+    `).join('');
+  }
+
+  function loadHistoryItem(idx) {
+    const history = JSON.parse(localStorage.getItem('mock_history') || '[]');
+    showResultView(history[idx]);
+  }
+
+  function clearHistory() {
+    if (confirm('Delete all past mock test history?')) {
+      localStorage.removeItem('mock_history');
+      renderHistory();
+    }
+  }
+</script>
+</body>
+</html>
