@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venky Civil & GS CBT Portal</title>
+  <style>
+    :root {
+      --primary: #1d4ed8; --primary-light: #eff6ff; --bg: #f1f5f9; --card: #ffffff;
+      --text: #0f172a; --muted: #475569; --border: #cbd5e1;
+      --green: #16a34a; --red: #dc2626; --purple: #7c3aed; --amber: #d97706;
+    }
+    body.dark {
+      --primary: #3b82f6; --primary-light: #1e293b; --bg: #0f172a; --card: #1e293b;
+      --text: #f8fafc; --muted: #94a3b8; --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
+    .container { max-width: 800px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; background: var(--card); padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .avatar-wrap { width: 42px; height: 42px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; overflow: hidden; border: 2px solid var(--primary); flex-shrink: 0; }
+    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    h1 { font-size: 1.05rem; margin: 0; color: var(--primary); line-height: 1.2; }
+    .sub-brand { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+    .user-pill { background: var(--primary-light); color: var(--primary); border: 1px solid var(--primary); padding: 6px 10px; border-radius: 99px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .nav-bar { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
+    .nav-bar button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 9px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.84rem; white-space: nowrap; }
+    .nav-bar button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .mode-btn { padding: 12px 10px; border-radius: 10px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font-weight: 800; font-size: 0.88rem; cursor: pointer; text-align: center; }
+    .mode-btn.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+    .mode-sub { display: block; font-size: 0.72rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; margin-top: 10px; color: var(--muted); }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 0.94rem; background: var(--bg); color: var(--text); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 540px) { .grid-2 { grid-template-columns: 1fr; } }
+    .btn { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-size: 0.96rem; font-weight: 700; margin-top: 14px; cursor: pointer; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { background: #475569; }
+    .btn-purple { background: var(--purple); }
+    .btn-green { background: var(--green); }
+    .btn-amber { background: var(--amber); }
+    .btn-danger { background: var(--red); }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 0.82rem; margin-top: 0; }
+    .hidden { display: none !important; }
+    .preset-info { background: var(--primary-light); border: 1px solid var(--primary); border-radius: 8px; padding: 11px; margin-top: 10px; font-size: 0.85rem; line-height: 1.45; }
+    .error-banner { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; padding: 10px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 10px; font-weight: 600; }
+    .option { display: block; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px; cursor: pointer; background: var(--bg); color: var(--text); text-align: left; width: 100%; font-size: 0.93rem; line-height: 1.4; }
+    .option.selected { border-color: var(--primary); background: var(--primary-light); font-weight: 700; }
+    .option.correct { border-color: var(--green); background: rgba(22, 163, 74, 0.16); font-weight: 700; }
+    .option.wrong { border-color: var(--red); background: rgba(220, 38, 38, 0.16); }
+    .palette-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; max-height: 150px; overflow-y: auto; padding: 2px; }
+    .pal-btn { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border); font-weight: 700; font-size: 0.78rem; cursor: pointer; background: var(--bg); color: var(--text); }
+    .pal-answered { background: var(--green); color: #fff; border-color: var(--green); }
+    .pal-not-answered { background: var(--red); color: #fff; border-color: var(--red); }
+    .pal-review { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .pal-current { outline: 2px solid var(--amber); outline-offset: 1px; }
+    .timer { font-weight: 800; color: var(--red); font-size: 1.15rem; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; background: var(--primary-light); color: var(--primary); border: 1px solid var(--border); }
+    .badge-red { background: rgba(220, 38, 38, 0.12); color: var(--red); border-color: var(--red); }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+    @media (max-width: 500px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px; text-align: center; }
+    .stat-val { font-size: 1.15rem; font-weight: 800; }
+    .stat-lbl { font-size: 0.75rem; color: var(--muted); }
+    .diagram-box { background: #ffffff; color: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-top: 10px; text-align: center; overflow-x: auto; }
+    .diagram-box svg { max-width: 100%; height: auto; max-height: 220px; }
+    .cheat-box { background: var(--bg); border-left: 4px solid var(--purple); padding: 12px; border-radius: 6px; margin-top: 10px; white-space: pre-wrap; font-size: 0.9rem; line-height: 1.5; }
+    .progress-bar { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; background: var(--primary); }
+    .progress-fill.weak { background: var(--red); }
+    .progress-fill.strong { background: var(--green); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div id="global-error" class="error-banner hidden"></div>
+  <header>
+    <div class="brand">
+      <div class="avatar-wrap" id="avatar-box">VB</div>
+      <div>
+        <h1>Venky Civil & GS CBT</h1>
+        <div class="sub-brand">APPSC AEE • SSC JE • RRB JE</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="user-pill" id="btn-switch-user">👤 <span id="active-user-name">Venkannababu</span> ▾</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="dark-btn">🌙</button>
+    </div>
+  </header>
+
+  <div class="nav-bar">
+    <button type="button" id="tab-new" class="active" data-tab="new">📝 Mock Tests</button>
+    <button type="button" id="tab-tracker" data-tab="tracker">🎯 Mistake Tracker</button>
+    <button type="button" id="tab-pdf" data-tab="pdf">📄 Notes Cheat & Test</button>
+    <button type="button" id="tab-saved" data-tab="saved">🔖 Saved (<span id="saved-count">0</span>)</button>
+    <button type="button" id="tab-history" data-tab="history">📊 My History</button>
+    <button type="button" id="tab-settings" data-tab="settings">⚙️ Profile & API</button>
+  </div>
+
+  <div id="view-settings" class="card hidden">
+    <h2 style="margin-top:0; font-size:1.1rem;">⚙️ Student Profile, Photo & API Key</h2>
+    <p style="font-size:0.84rem; color:var(--muted);">Each student profile keeps its own private test history & mistake tracker on this phone.</p>
+    <label>Active Student Name (You or Friend)</label>
+    <div style="display:flex; gap:8px;">
+      <input type="text" id="student-name-input" placeholder="Enter your name..." />
+      <button type="button" class="btn btn-sm" id="btn-save-name">Switch / Save</button>
+    </div>
+    <label>Google Gemini API Key (From aistudio.google.com)</label>
+    <input type="password" id="api-key-input" placeholder="Paste API Key here..." />
+    <button type="button" class="btn" id="btn-save-key">Save & Test API Key</button>
+    <p id="key-status" style="font-size:0.84rem; font-weight:700; margin-top:8px;"></p>
+    <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;" />
+    <label>Upload Profile Photo for Header</label>
+    <input type="file" id="photo-upload" accept="image/*" />
+  </div>
+
+  <div id="view-new" class="card">
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" id="mode-btn-subject">
+        📚 Subject / Chapter Test
+        <span class="mode-sub">Pick Subject & Chapter (10–30 Qs)</span>
+      </button>
+      <button type="button" class="mode-btn" id="mode-btn-full">
+        🏛️ Full-Length CBT Mock
+        <span class="mode-sub">APPSC AEE • SSC JE • RRB JE</span>
+      </button>
+    </div>
+
+    <div id="section-subject-only">
+      <div class="grid-2">
+        <div>
+          <label>Exam Standard</label>
+          <select id="exam-pattern">
+            <option value="APPSC AEE">APPSC AEE (AE / AEE)</option>
+            <option value="SSC JE">SSC JE (Civil)</option>
+            <option value="RRB JE">RRB JE (Civil)</option>
+            <option value="GATE Civil">GATE Civil</option>
+          </select>
+        </div>
+        <div>
+          <label>Select Subject</label>
+          <select id="subject-select">
+            <option value="Strength of Materials (SOM)">Civil: Strength of Materials (SOM)</option>
+            <option value="Reinforced Cement Concrete (RCC - IS 456)">Civil: RCC (IS 456)</option>
+            <option value="Soil Mechanics & Foundation Engg">Civil: Soil Mechanics & Foundation</option>
+            <option value="Surveying & Geomatics">Civil: Surveying</option>
+            <option value="Fluid Mechanics & Hydraulics">Civil: Fluid Mechanics & OCF</option>
+            <option value="Environmental Engineering">Civil: Environmental Engg</option>
+            <option value="Transportation & Highway Engg">Civil: Transportation Engg</option>
+            <option value="Structural Analysis & Steel (IS 800)">Civil: Structural Analysis & Steel</option>
+            <option value="Building Materials & Construction">Civil: Building Materials (BMC)</option>
+            <option value="Hydrology & Irrigation Engg">Civil: Hydrology & Irrigation</option>
+            <option value="Andhra Pradesh Geography, History & Economy">GS: AP Geography, History & Bifurcation</option>
+            <option value="Indian Polity & Constitution">GS: Indian Polity</option>
+            <option value="General Studies & Mental Ability (Full)">GS: Reasoning, Science & Current Affairs</option>
+          </select>
+        </div>
+      </div>
+      <label>Select or Type Chapter (Optional)</label>
+      <input type="text" id="chapter-input" list="chapter-suggestions" placeholder="All Chapters, or tap to choose a specific chapter..." />
+      <datalist id="chapter-suggestions"></datalist>
+      <div class="grid-2">
+        <div>
+          <label>Number of Questions</label>
+          <select id="subj-q-count">
+            <option value="10" selected>10 Questions (15 Mins)</option>
+            <option value="20">20 Questions (25 Mins)</option>
+            <option value="30">30 Questions (35 Mins)</option>
+          </select>
+        </div>
+        <div>
+          <label>Negative Marking</label>
+          <select id="subj-neg-mark">
+            <option value="0.33" selected>-0.33 (APPSC / RRB)</option>
+            <option value="0.25">-0.25 (SSC JE Pre)</option>
+            <option value="0">0 (Practice Mode)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="section-full-only" class="hidden">
+      <label>Choose Official Full-Length Exam</label>
+      <select id="full-exam-preset">
+        <option value="APPSC_AEE_P2">🏗️ APPSC AEE Paper-II / III — Civil Engineering (150 Qs | 150 Mins)</option>
+        <option value="APPSC_AEE_P1">🏛️ APPSC AEE Paper-I — GS & Mental Ability (150 Qs | 150 Mins)</option>
+        <option value="SSC_JE_CBT2">⚙️ SSC JE CBT-2 — Civil Engineering (100 Qs | 120 Mins | +3/-1)</option>
+        <option value="RRB_JE_CBT2">🚆 RRB JE CBT-2 — Tech 100 + GS/Comp/Env 50 (150 Qs | 120 Mins)</option>
+      </select>
+      <div id="full-preset-banner" class="preset-info"></div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>Difficulty Level</label>
+        <select id="difficulty">
+          <option value="Easy">Easy (Direct Concepts)</option>
+          <option value="Moderate" selected>Moderate (Exam Standard)</option>
+          <option value="Hard">Hard (Tricky Numericals & IS Codes)</option>
+          <option value="Mixed (Easy + Moderate + Hard)">Mixed (Real Exam Mix)</option>
+        </select>
+      </div>
+      <div>
+        <label>Question Pattern</label>
+        <select id="q-style">
+          <option value="Mixed (Single Choice + Statement-Based + Assertion-Reason)" selected>Mixed (Single + Statement I/II)</option>
+          <option value="Standard 4-Option Single Choice">Single Choice Only</option>
+          <option value="Statement-Based (Statement I & II / Consider the following)">Statement-Based Only (APPSC/SSC)</option>
+        </select>
+      </div>
+    </div>
+    <label>Language</label>
+    <select id="lang-mode">
+      <option value="English" selected>English</option>
+      <option value="Bilingual (English + Telugu)">Bilingual (English + Telugu)</option>
+    </select>
+    <button type="button" id="generate-btn" class="btn">🚀 Start Subject Mock Test</button>
+    <p id="status-msg" style="color:var(--primary); font-weight:700; text-align:center; font-size:0.88rem;"></p>
+  </div>
+
+  <div id="view-tracker" class="hidden">
+    <div class="card">
+      <div class="flex-between">
+        <h2 style="margin:0; font-size:1.1rem;">🎯 Study Tracker & Mistake Identifier</h2>
+        <button type="button" id="btn-mistake-drill" class="btn btn-amber btn-sm">🔥 Practice My Mistakes</button>
+      </div>
+      <div class="stats-grid" id="tracker-summary"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0; font-size:1rem;">📉 Subject-Wise Strength & Weak Area Identifier</h3>
+      <div id="subject-weakness-list"></div>
+    </div>
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <h3 style="margin:0; font-size:1rem;">❌ Mistake Log (Questions You Got Wrong)</h3>
+        <button type="button" class="btn btn-danger btn-sm" id="btn-clear-mistakes">Clear Log</button>
+      </div>
+      <div id="mistake-log-list"></div>
+    </div>
+  </div>
+
+  <div id="view-pdf" class="card hidden">
+    <h2 style="margin-top:0; font-size:1.1rem;">📄 Study Notes / PDF Text &rarr; Cheat Codes & Mock</h2>
+    <label>Paste Your Study Notes / PDF Chapter Text</label>
+    <textarea id="pdf-text-area" rows="6" placeholder="Paste any Civil Engineering or GS notes here..."></textarea>
+    <div class="grid-2">
+      <button type="button" id="btn-cheat" class="btn btn-purple">⚡ Create Cheat Codes & Tricks</button>
+      <button type="button" id="btn-pdf-test" class="btn btn-green">📝 Create 10-Q Mock from Notes</button>
+    </div>
+    <div id="cheat-output" class="hidden">
+      <h3 style="margin-bottom:4px; font-size:1rem;">🧠 Exam Cheat Sheet & Simple Tricks</h3>
+      <div id="cheat-content" class="cheat-box"></div>
+    </div>
+  </div>
+
+  <div id="view-exam" class="hidden">
+    <div class="card">
+      <div class="flex-between">
+        <div>
+          <div id="exam-title" style="font-weight:800; font-size:0.96rem;"></div>
+          <div id="exam-sub" style="font-size:0.78rem; color:var(--muted);"></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-share-exam">📤 Share</button>
+          <span class="timer" id="timer-display">00:00</span>
+        </div>
+      </div>
+      <div style="margin-top:10px; border-top:1px solid var(--border); padding-top:8px;">
+        <div style="font-size:0.74rem; color:var(--muted); display:flex; gap:10px; flex-wrap:wrap;">
+          <span>🟩 Answered</span> <span>🟥 Not Answered</span> <span>🟪 Marked Review</span> <span>⬜ Not Visited</span>
+        </div>
+        <div class="palette-grid" id="palette-grid"></div>
+      </div>
+    </div>
+    <div id="single-question-box" class="card"></div>
+    <div class="flex-between" style="gap:6px;">
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-prev">⬅ Prev</button>
+      <button type="button" class="btn btn-purple btn-sm" id="btn-review">🔖 Review</button>
+      <button type="button" class="btn btn-secondary btn-sm" style="background:#64748b;" id="btn-clear-opt">Clear</button>
+      <button type="button" class="btn btn-sm" id="btn-next">Save & Next ➡</button>
+    </div>
+    <button type="button" class="btn btn-green" id="btn-submit-exam">✅ Submit Final Exam</button>
+  </div>
+
+  <div id="view-result" class="hidden">
+    <div class="card">
+      <div class="flex-between">
+        <h2 style="margin:0; font-size:1.1rem;">Scorecard & Detailed Solutions</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-share-res">📤 Share Test</button>
+      </div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="flex-between">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-retake">🔄 Retake Test</button>
+        <button type="button" class="btn btn-sm" id="btn-new-from-res">➕ New Mock Test</button>
+      </div>
+    </div>
+    <div id="review-container"></div>
+  </div>
+
+  <div id="view-saved" class="hidden">
+    <div class="flex-between" style="margin-bottom:10px;">
+      <h2 style="margin:0; font-size:1.1rem;">🔖 My Bookmarked Questions</h2>
+      <button type="button" class="btn btn-danger btn-sm" id="btn-clear-saved">Clear Saved</button>
+    </div>
+    <div id="saved-list"></div>
+  </div>
+
+  <div id="view-history" class="hidden">
+    <div class="flex-between" style="margin-bottom:10px;">
+      <h2 style="margin:0; font-size:1.05rem;">📊 Private History (<span id="hist-owner"></span>)</h2>
+      <button type="button" class="btn btn-danger btn-sm" id="btn-clear-hist">Clear My History</button>
+    </div>
+    <div id="history-list"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
