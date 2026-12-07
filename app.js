@@ -328,3 +328,139 @@ function showResultView(record) {
     const svgHtml = q.svgDiagram ? '<div class="diagram-box"><div style="font-size:0.75rem; color:#64748b; margin-bottom:4px;">AI Concept Diagram</div>' + q.svgDiagram + '</div>' : '';
     return '<div class="card"><div class="flex-between"><span class="badge ' + (chosen !== undefined && chosen !== q.answerIndex ? 'badge-red' : '') + '">' + (q.subject || 'General') + ' • ' + statusText + '</span>' +
       '<button type="button" class="btn btn-secondary btn-sm" dat
+      function showResultView(record) {
+  currentTest = record.testSnapshot; userAnswers = record.userAnswers;
+  document.getElementById('stats-grid').innerHTML =
+    '<div class="stat-box"><div class="stat-val" style="color:var(--primary);">' + record.netScore + ' / ' + (record.maxMarks || record.total) + '</div><div class="stat-lbl">Net Marks</div></div>' +
+    '<div class="stat-box"><div class="stat-val" style="color:var(--green);">' + record.correct + '</div><div class="stat-lbl">Correct</div></div>' +
+    '<div class="stat-box"><div class="stat-val" style="color:var(--red);">' + record.wrong + '</div><div class="stat-lbl">Wrong (-' + currentTest.negMark + ')</div></div>' +
+    '<div class="stat-box"><div class="stat-val">' + record.unattempted + '</div><div class="stat-lbl">Skipped</div></div>';
+
+  document.getElementById('review-container').innerHTML = currentTest.questions.map((q, qIdx) => {
+    const chosen = userAnswers[qIdx];
+    const statusText = chosen === undefined ? 'Skipped' : (chosen === q.answerIndex ? '✔ Correct' : '✘ Mistake');
+    const opts = q.options.map((opt, oIdx) => '<div class="option ' + (oIdx === q.answerIndex ? 'correct' : (oIdx === chosen ? 'wrong' : '')) + '">' + String.fromCharCode(65 + oIdx) + '. ' + opt + '</div>').join('');
+    const svgHtml = q.svgDiagram ? '<div class="diagram-box"><div style="font-size:0.75rem; color:#64748b; margin-bottom:4px;">AI Concept Diagram</div>' + q.svgDiagram + '</div>' : '';
+    return '<div class="card"><div class="flex-between"><span class="badge ' + (chosen !== undefined && chosen !== q.answerIndex ? 'badge-red' : '') + '">' + (q.subject || 'General') + ' • ' + statusText + '</span>' +
+      '<button type="button" class="btn btn-secondary btn-sm" data-saveq="' + qIdx + '">🔖 Save</button></div>' +
+      '<div style="font-weight:700; margin-top:8px; white-space:pre-line;">Q' + (qIdx + 1) + '. ' + q.question + '</div>' + opts +
+      '<div style="font-size:0.9rem; margin-top:10px; background:var(--bg); padding:10px; border-radius:8px; border:1px solid var(--border);"><strong>💡 Explanation:</strong><br/>' + q.explanation + svgHtml + '</div></div>';
+  }).join('');
+  showTab('result');
+}
+
+function renderStudyTracker() {
+  const history = JSON.parse(localStorage.getItem(uKey('mock_history')) || '[]');
+  const mistakes = JSON.parse(localStorage.getItem(uKey('mistake_log')) || '[]');
+  let totalQ = 0, totalCorrect = 0; const agg = {};
+  history.forEach(h => {
+    totalQ += h.total; totalCorrect += h.correct;
+    if (h.subjectStats) Object.entries(h.subjectStats).forEach(([s, st]) => { if (!agg[s]) agg[s] = { correct: 0, total: 0 }; agg[s].correct += st.correct; agg[s].total += st.total; });
+  });
+  const overallAcc = totalQ ? Math.round((totalCorrect / totalQ) * 100) : 0;
+  document.getElementById('tracker-summary').innerHTML =
+    '<div class="stat-box"><div class="stat-val" style="color:var(--primary);">' + history.length + '</div><div class="stat-lbl">Tests</div></div>' +
+    '<div class="stat-box"><div class="stat-val">' + totalQ + '</div><div class="stat-lbl">Qs Done</div></div>' +
+    '<div class="stat-box"><div class="stat-val" style="color:var(--green);">' + overallAcc + '%</div><div class="stat-lbl">Accuracy</div></div>' +
+    '<div class="stat-box"><div class="stat-val" style="color:var(--red);">' + mistakes.length + '</div><div class="stat-lbl">Mistakes</div></div>';
+
+  const sortedSubjs = Object.entries(agg).sort((a, b) => (a[1].correct / a[1].total) - (b[1].correct / b[1].total));
+  document.getElementById('subject-weakness-list').innerHTML = !sortedSubjs.length ? '<p style="font-size:0.85rem; color:var(--muted);">Complete any test to see weak vs. strong subjects.</p>' : sortedSubjs.map(([subj, st]) => {
+    const pct = Math.round((st.correct / st.total) * 100);
+    return '<div style="margin-bottom:10px;"><div class="flex-between" style="font-size:0.84rem; font-weight:700;"><span>' + subj + '</span><span>' + pct + '% (' + st.correct + '/' + st.total + ')</span></div><div class="progress-bar"><div class="progress-fill ' + (pct < 50 ? 'weak' : (pct >= 75 ? 'strong' : '')) + '" style="width:' + pct + '%"></div></div></div>';
+  }).join('');
+
+  document.getElementById('mistake-log-list').innerHTML = !mistakes.length ? '<p style="font-size:0.85rem; color:var(--muted);">No wrong answers logged yet.</p>' : mistakes.slice(0, 30).map(m =>
+    '<div style="border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; background:var(--bg);"><div class="flex-between"><span class="badge badge-red">' + m.subject + ' • ' + m.exam + '</span><span style="font-size:0.75rem; color:var(--muted);">' + m.date + '</span></div>' +
+    '<div style="font-weight:700; margin-top:6px; font-size:0.92rem;">' + m.question + '</div><div style="font-size:0.84rem; color:var(--red); margin-top:4px;">✘ Yours: ' + m.options[m.yourChoice] + '</div><div style="font-size:0.84rem; color:var(--green); font-weight:700;">✔ Correct: ' + m.options[m.answerIndex] + '</div><div style="font-size:0.83rem; color:var(--muted); margin-top:4px;">💡 ' + m.explanation + '</div></div>'
+  ).join('');
+}
+
+function renderSaved() {
+  const saved = JSON.parse(localStorage.getItem(uKey('saved_questions')) || '[]');
+  document.getElementById('saved-count').textContent = saved.length;
+  document.getElementById('saved-list').innerHTML = !saved.length ? '<div class="card">No bookmarked questions yet.</div>' : saved.map((q, i) =>
+    '<div class="card"><div class="flex-between"><span class="badge">' + (q.subject || 'Saved') + ' • ' + q.savedAt + '</span><button type="button" class="btn btn-danger btn-sm" data-remsaved="' + i + '">Remove</button></div>' +
+    '<div style="font-weight:700; margin-top:8px;">' + q.question + '</div><div style="color:var(--green); font-weight:700; margin-top:6px;">✔ Answer: ' + q.options[q.answerIndex] + '</div><p style="font-size:0.88rem; color:var(--muted);">' + q.explanation + '</p></div>'
+  ).join('');
+}
+
+function renderHistory() {
+  document.getElementById('hist-owner').textContent = activeUser;
+  const history = JSON.parse(localStorage.getItem(uKey('mock_history')) || '[]');
+  document.getElementById('history-list').innerHTML = !history.length ? '<div class="card">No past tests recorded yet for <b>' + activeUser + '</b>.</div>' : history.map((item, idx) =>
+    '<div class="card"><div class="flex-between"><strong>' + item.exam + ' — ' + item.topic + '</strong><span class="badge">Net: ' + item.netScore + '/' + (item.maxMarks || item.total) + '</span></div>' +
+    '<div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">' + item.date + ' • ✔ ' + item.correct + ' | ✘ ' + item.wrong + '</div><button type="button" class="btn btn-sm" style="margin-top:8px;" data-loadhist="' + idx + '">Review Solutions / Retake</button></div>'
+  ).join('');
+}
+
+document.addEventListener('click', function(e) {
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.dataset.tab) return showTab(t.dataset.tab);
+  if (t.dataset.opt !== undefined) { userAnswers[currentQIdx] = parseInt(t.dataset.opt); return renderCurrentQuestion(); }
+  if (t.dataset.jump !== undefined) { currentQIdx = parseInt(t.dataset.jump); return renderCurrentQuestion(); }
+  if (t.dataset.saveq !== undefined) {
+    const q = currentTest.questions[parseInt(t.dataset.saveq)];
+    const saved = JSON.parse(localStorage.getItem(uKey('saved_questions')) || '[]');
+    saved.unshift({ ...q, savedAt: new Date().toLocaleDateString() });
+    localStorage.setItem(uKey('saved_questions'), JSON.stringify(saved));
+    document.getElementById('saved-count').textContent = saved.length;
+    return alert('Bookmarked!');
+  }
+  if (t.dataset.remsaved !== undefined) {
+    const saved = JSON.parse(localStorage.getItem(uKey('saved_questions')) || '[]');
+    saved.splice(parseInt(t.dataset.remsaved), 1);
+    localStorage.setItem(uKey('saved_questions'), JSON.stringify(saved));
+    return renderSaved();
+  }
+  if (t.dataset.loadhist !== undefined) return showResultView(JSON.parse(localStorage.getItem(uKey('mock_history')) || '[]')[parseInt(t.dataset.loadhist)]);
+
+  switch (t.id) {
+    case 'mode-btn-subject': setTestMode('SUBJECT'); break;
+    case 'mode-btn-full': setTestMode('FULL'); break;
+    case 'dark-btn': document.body.classList.toggle('dark'); const d = document.body.classList.contains('dark'); localStorage.setItem('dark_mode', d ? '1' : '0'); t.textContent = d ? '☀️' : '🌙'; break;
+    case 'btn-switch-user': { const n = prompt('Enter Student Name:', activeUser); if (n && n.trim()) { activeUser = n.trim(); localStorage.setItem('active_student_user', activeUser); document.getElementById('active-user-name').textContent = activeUser; document.getElementById('student-name-input').value = activeUser; renderSaved(); showTab('new'); } break; }
+    case 'btn-save-name': { const n = document.getElementById('student-name-input').value.trim(); if (n) { activeUser = n; localStorage.setItem('active_student_user', activeUser); document.getElementById('active-user-name').textContent = activeUser; alert('Switched to: ' + activeUser); } break; }
+    case 'btn-save-key': saveAndVerifyApiKey(); break;
+    case 'generate-btn': generateTest('standard'); break;
+    case 'btn-pdf-test': generateTest('pdf'); break;
+    case 'btn-cheat': generateCheatSheet(); break;
+    case 'btn-prev': if (currentQIdx > 0) { currentQIdx--; renderCurrentQuestion(); } break;
+    case 'btn-next': if (currentQIdx < currentTest.questions.length - 1) { currentQIdx++; renderCurrentQuestion(); } break;
+    case 'btn-review': markedReview[currentQIdx] = !markedReview[currentQIdx]; renderPalette(); break;
+    case 'btn-clear-opt': delete userAnswers[currentQIdx]; renderCurrentQuestion(); break;
+    case 'btn-bm-curr': { const q = currentTest.questions[currentQIdx]; const s = JSON.parse(localStorage.getItem(uKey('saved_questions')) || '[]'); s.unshift({ ...q, savedAt: new Date().toLocaleDateString() }); localStorage.setItem(uKey('saved_questions'), JSON.stringify(s)); document.getElementById('saved-count').textContent = s.length; alert('Bookmarked!'); break; }
+    case 'btn-submit-exam': submitTest(); break;
+    case 'btn-retake': if (currentTest) startExam(); break;
+    case 'btn-new-from-res': showTab('new'); break;
+    case 'btn-mistake-drill': { const m = JSON.parse(localStorage.getItem(uKey('mistake_log')) || '[]'); if (!m.length) return alert('No mistakes logged yet!'); currentTest = { id: Date.now(), exam: 'Mistake Drill', topic: 'Re-attempting ' + Math.min(20, m.length) + ' Mistakes', difficulty: 'Weak Areas', posMark: 1, negMark: 0.33, duration: 15, questions: m.slice(0, 20) }; startExam(); break; }
+    case 'btn-clear-mistakes': if (confirm('Clear mistake log?')) { localStorage.removeItem(uKey('mistake_log')); renderStudyTracker(); } break;
+    case 'btn-clear-saved': if (confirm('Clear saved?')) { localStorage.removeItem(uKey('saved_questions')); renderSaved(); } break;
+    case 'btn-clear-hist': if (confirm('Clear history?')) { localStorage.removeItem(uKey('mock_history')); renderHistory(); } break;
+    case 'btn-share-exam': case 'btn-share-res': {
+      if (!currentTest || currentTest.questions.length > 25) return alert('Sharing works for tests up to 25 questions.');
+      const url = window.location.origin + window.location.pathname + '#test=' + btoa(unescape(encodeURIComponent(JSON.stringify({ ...currentTest, questions: currentTest.questions.map(q => ({ ...q, svgDiagram: '' })) }))));
+      if (navigator.share) navigator.share({ title: currentTest.exam, url }); else { navigator.clipboard.writeText(url); alert('Test link copied!'); }
+      break;
+    }
+  }
+});
+
+document.getElementById('full-exam-preset').addEventListener('change', updateFullPresetBanner);
+document.getElementById('subject-select').addEventListener('change', updateChapters);
+document.getElementById('exam-pattern').addEventListener('change', function() { document.getElementById('subj-neg-mark').value = (this.value === 'SSC JE') ? '0.25' : '0.33'; });
+document.getElementById('photo-upload').addEventListener('change', function(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function() { localStorage.setItem('venky_avatar', reader.result); loadAvatar(); alert('Photo updated!'); };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('active-user-name').textContent = activeUser;
+document.getElementById('student-name-input').value = activeUser;
+const savedKey = localStorage.getItem('gemini_api_key');
+if (savedKey) document.getElementById('api-key-input').value = savedKey;
+if (localStorage.getItem('dark_mode') === '1') { document.body.classList.add('dark'); document.getElementById('dark-btn').textContent = '☀️'; }
+loadAvatar(); updateChapters(); setTestMode('SUBJECT'); renderSaved();
+
