@@ -1,193 +1,100 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CivilMock AI — Custom Mock Test</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APPSC AEE AI Mock Test</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">CivilMock <span>AI</span></div>
-    <div class="topbar-actions">
-      <button id="btn-home" class="btn-ghost" title="Home">Home</button>
-      <button id="btn-history" class="btn-ghost" title="History">History</button>
-      <button id="btn-bank" class="btn-ghost" title="Mistake Bank">Bank (<span id="bank-count">0</span>)</button>
-    </div>
+  <header>
+    <h2>APPSC AEE AI Mock Test</h2>
+    <button id="apiKeyBtn" class="btn-small">API Key</button>
   </header>
 
-  <main class="container">
-    <!-- 1. SETUP / HOME VIEW -->
-    <section id="view-setup" class="card">
-      <h2>Build Your Custom Test</h2>
-      <p class="subtitle">Pick your exact focus, difficulty, count, or write your own prompt.</p>
+  <div id="apiModal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Google AI Studio API Key</h3>
+      <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key here">
+      <button id="saveKeyBtn" class="btn-primary">Save Key</button>
+      <button id="closeModalBtn" class="btn-secondary">Close</button>
+    </div>
+  </div>
 
-      <div class="grid-2">
-        <div class="field">
-          <label for="test-focus">Question Type / Focus</label>
-          <select id="test-focus">
-            <option value="mixed">Mixed / Full-Length</option>
-            <option value="formulas">Only Formulas & Units</option>
-            <option value="subject">Only Subject</option>
-            <option value="chapter">Only Chapter / Topic</option>
-            <option value="statement">Only Statement-Based</option>
-            <option value="numerical">Only Numericals</option>
-          </select>
-        </div>
+  <main id="homeScreen">
+    <section class="card">
+      <h3>Generate New Test</h3>
+      
+      <label>Test Mode</label>
+      <select id="testMode">
+        <option value="Subject-Wise">Subject-Wise</option>
+        <option value="Full-Length">Full-Length (GS + Civil)</option>
+        <option value="Chapter-Wise">Chapter-Wise</option>
+      </select>
 
-        <div class="field">
-          <label for="exam-level">Target Exam</label>
-          <select id="exam-level">
-            <option value="APPSC AEE">APPSC AEE</option>
-            <option value="SSC JE">SSC JE</option>
-            <option value="RRB JE">RRB JE</option>
-            <option value="GATE">GATE</option>
-            <option value="AP TRANSCO/GENCO">AP TRANSCO / GENCO</option>
-          </select>
-        </div>
-      </div>
+      <label>Subject / Topic</label>
+      <input type="text" id="topicInput" placeholder="e.g., Fluid Mechanics, Soil Mechanics, AP History">
 
-      <div class="grid-2">
-        <div class="field">
-          <label for="subject-select">Subject</label>
-          <select id="subject-select">
-            <option value="Fluid Mechanics">Fluid Mechanics</option>
-            <option value="Hydraulic Machines">Hydraulic Machines</option>
-            <option value="Strength of Materials">Strength of Materials</option>
-            <option value="Geotechnical Engineering">Geotechnical Engineering</option>
-            <option value="Surveying">Surveying</option>
-            <option value="Steel Structures">Steel Structures</option>
-            <option value="RCC">RCC</option>
-            <option value="General Studies">General Studies</option>
-          </select>
-        </div>
+      <label>Difficulty Level</label>
+      <select id="difficulty">
+        <option value="As per Exam">As per Exam (APPSC)</option>
+        <option value="Easy">Easy</option>
+        <option value="Moderate">Moderate</option>
+        <option value="Hard">Hard</option>
+        <option value="Mixed">Mixed (All Levels)</option>
+      </select>
 
-        <div class="field">
-          <label for="chapter-input">Chapter / Topic (Optional)</label>
-          <input type="text" id="chapter-input" placeholder="e.g., Centrifugal Pumps, Shear Force" />
-        </div>
-      </div>
+      <label>Question Pattern / Focus</label>
+      <select id="questionType">
+        <option value="As per Exam">As per Exam (Standard Mix)</option>
+        <option value="Mixed">Mixed</option>
+        <option value="Numerical Only">Numerical Only</option>
+        <option value="Only Formula">Only Formula Based</option>
+        <option value="Only Statements">Only Statements (Assertion/Reason & Multi-Statement)</option>
+      </select>
 
-      <div class="grid-3">
-        <div class="field">
-          <label for="difficulty">Difficulty</label>
-          <select id="difficulty">
-            <option value="easy">Easy</option>
-            <option value="moderate" selected>Moderate</option>
-            <option value="tough">Tough</option>
-          </select>
-        </div>
+      <label>No. of Questions (Your Choice)</label>
+      <input type="number" id="numQuestions" value="15" min="5" max="150">
 
-        <div class="field">
-          <label for="q-count">Questions</label>
-          <input type="number" id="q-count" min="1" max="150" value="10" />
-        </div>
-
-        <div class="field">
-          <label for="time-limit">Minutes</label>
-          <input type="number" id="time-limit" min="1" max="180" value="15" />
-        </div>
-      </div>
-
-      <div class="toggle-row">
-        <label class="checkbox-label">
-          <input type="checkbox" id="neg-marking" checked />
-          Negative Marking (-0.33 / wrong)
-        </label>
-      </div>
-
-      <div class="field">
-        <label>Quick Prompt Templates</label>
-        <div class="chips" id="prompt-chips">
-          <button type="button" class="chip" data-tpl="formulas">Formula Sprint</button>
-          <button type="button" class="chip" data-tpl="statements">Tricky Statements</button>
-          <button type="button" class="chip" data-tpl="numericals">Numerical Drill</button>
-          <button type="button" class="chip" data-tpl="pyq">PYQ Style</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="custom-prompt">Custom Prompt (Optional — overrides defaults with AI)</label>
-        <textarea id="custom-prompt" rows="3" placeholder="e.g., Give 10 tough numericals on Bernoulli's theorem with step-by-step solutions"></textarea>
-      </div>
-
-      <div class="api-box">
-        <label for="api-key">Google AI Studio API Key (for AI generation)</label>
-        <div class="api-row">
-          <input type="password" id="api-key" placeholder="AIza... (saved only in your browser)" />
-          <button type="button" id="btn-save-key" class="btn-secondary">Save</button>
-        </div>
-        <small id="api-status" class="muted">Optional: Leave blank to use built-in practice questions.</small>
-      </div>
-
-      <div class="action-row">
-        <button id="btn-start-local" class="btn-secondary">Start Offline Test</button>
-        <button id="btn-start-ai" class="btn-primary">Generate AI Test</button>
-      </div>
-      <div id="loading-msg" class="loading hidden">Generating questions... please wait.</div>
+      <button id="generateBtn" class="btn-primary">Generate Test</button>
+      <p id="statusMsg" class="status"></p>
     </section>
 
-    <!-- 2. ACTIVE TEST VIEW -->
-    <section id="view-test" class="card hidden">
-      <div class="test-header">
-        <div>
-          <span id="test-badge" class="badge">Mixed</span>
-          <span id="q-progress" class="muted">Q 1 / 10</span>
-        </div>
-        <div class="timer" id="timer-display">15:00</div>
+    <section class="card">
+      <h3>My Saved Tests (Reattempt)</h3>
+      <div id="savedTestsList">
+        <p class="empty-msg">No tests generated yet.</p>
       </div>
-
-      <div id="question-text" class="question-box"></div>
-      <div id="options-list" class="options-list"></div>
-
-      <div class="test-controls">
-        <button id="btn-prev" class="btn-ghost">Prev</button>
-        <button id="btn-clear" class="btn-ghost">Clear</button>
-        <button id="btn-mark" class="btn-secondary">Mark</button>
-        <button id="btn-next" class="btn-primary">Next</button>
-      </div>
-
-      <div class="palette-wrap">
-        <div class="palette-header">
-          <span>Question Palette</span>
-          <button id="btn-submit" class="btn-danger">Submit Test</button>
-        </div>
-        <div id="question-palette" class="palette"></div>
-      </div>
-    </section>
-
-    <!-- 3. RESULT & REVIEW VIEW -->
-    <section id="view-result" class="card hidden">
-      <h2>Test Result</h2>
-      <p id="result-meta" class="muted"></p>
-      <div class="stats-grid" id="result-stats"></div>
-      <div class="action-row">
-        <button id="btn-reattempt-wrong" class="btn-secondary">Reattempt Wrong/Unattempted</button>
-        <button id="btn-new-test" class="btn-primary">New Test</button>
-      </div>
-      <h3>Detailed Review</h3>
-      <div id="review-list" class="review-list"></div>
-    </section>
-
-    <!-- 4. HISTORY VIEW -->
-    <section id="view-history" class="card hidden">
-      <h2>Saved Test History</h2>
-      <div id="history-list" class="list-stack"></div>
-    </section>
-
-    <!-- 5. MISTAKE / UNATTEMPTED BANK VIEW -->
-    <section id="view-bank" class="card hidden">
-      <div class="palette-header">
-        <h2>Wrong & Unattempted Bank</h2>
-        <button id="btn-bank-test" class="btn-primary">Practice Bank</button>
-      </div>
-      <p class="subtitle">Questions you got wrong or skipped are saved here automatically.</p>
-      <div id="bank-list" class="list-stack"></div>
-      <button id="btn-clear-bank" class="btn-danger" style="margin-top:12px;">Clear Bank</button>
     </section>
   </main>
 
-  <script src="data.js"></script>
+  <main id="examScreen" class="hidden">
+    <div class="exam-bar">
+      <span id="examTitle">Test 1</span>
+      <span id="timer">00:00</span>
+    </div>
+    <div class="card">
+      <p id="qCounter" class="q-meta">Q1 / 15</p>
+      <p id="qText" class="q-text"></p>
+      <div id="optionsContainer"></div>
+      <div id="explanationBox" class="explanation hidden"></div>
+    </div>
+    <div class="exam-controls">
+      <button id="prevBtn" class="btn-secondary">Prev</button>
+      <button id="nextBtn" class="btn-primary">Next</button>
+      <button id="submitBtn" class="btn-danger">Submit</button>
+    </div>
+  </main>
+
+  <main id="resultScreen" class="hidden">
+    <section class="card">
+      <h3>Test Result</h3>
+      <p id="resultSummary"></p>
+      <button id="reviewBtn" class="btn-primary">Review Answers</button>
+      <button id="backHomeBtn" class="btn-secondary">Back to Home</button>
+    </section>
+  </main>
+
   <script src="app.js"></script>
 </body>
 </html>
